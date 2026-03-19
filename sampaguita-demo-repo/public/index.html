@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sampaguita</title>
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#1D9E75" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    :root{
+      --green:#1D9E75;--green-dark:#0F6E56;--green-light:#E1F5EE;--green-border:#5DCAA5;--green-text:#085041;
+      --amber-light:#FAEEDA;--amber-border:#EF9F27;--amber-text:#633806;
+      --blue-light:#E6F1FB;--blue-border:#85B7EB;--blue-text:#0C447C;
+      --xp:#7F77DD;
+      --bg:#F5F4F0;--surface:#FFFFFF;--surface2:#F0EFE9;
+      --border:rgba(0,0,0,0.07);--border-md:rgba(0,0,0,0.12);
+      --text:#1a1a18;--text-muted:#6b6b67;--text-hint:#a0a09c;
+      --radius:14px;--radius-sm:9px;--radius-xs:6px;
+    }
+    @media(prefers-color-scheme:dark){:root{
+      --bg:#161614;--surface:#1e1e1c;--surface2:#252523;
+      --border:rgba(255,255,255,0.07);--border-md:rgba(255,255,255,0.12);
+      --text:#f0efe9;--text-muted:#9a9a96;--text-hint:#6b6b67;
+      --green-light:#0a2e22;--green-border:#1D9E75;--green-text:#9FE1CB;
+      --amber-light:#2a1a05;--amber-border:#854F0B;--amber-text:#FAC775;
+      --blue-light:#071828;--blue-border:#185FA5;--blue-text:#85B7EB;
+    }}
+    html,body{min-height:100%;background:var(--bg);color:var(--text);font-family:'Plus Jakarta Sans',sans-serif;font-size:15px;-webkit-font-smoothing:antialiased;}
+    .app{max-width:460px;margin:0 auto;padding:1.25rem 1rem 4rem;}
+    .header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;}
+    .logo{font-size:16px;font-weight:700;color:var(--green);letter-spacing:-0.02em;}
+    .demo-badge{font-size:10px;font-weight:700;background:var(--xp);color:white;padding:3px 8px;border-radius:99px;letter-spacing:0.04em;}
+    .lang-toggle{display:flex;border:0.5px solid var(--border-md);border-radius:var(--radius-xs);overflow:hidden;}
+    .lang-toggle button{padding:4px 10px;font-size:11px;font-weight:600;background:transparent;border:none;cursor:pointer;color:var(--text-muted);font-family:inherit;}
+    .lang-toggle button.active{background:var(--surface);color:var(--text);}
+
+    /* LEVEL */
+    .level-card{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--radius);padding:1rem 1.125rem;margin-bottom:0.875rem;}
+    .level-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+    .level-badge{display:flex;align-items:center;gap:8px;}
+    .level-icon{width:36px;height:36px;border-radius:50%;background:var(--xp);display:flex;align-items:center;justify-content:center;font-size:17px;}
+    .level-name{font-size:13px;font-weight:700;color:var(--text);}
+    .level-sub{font-size:11px;color:var(--text-muted);margin-top:1px;}
+    .xp-label{font-size:12px;font-weight:700;color:var(--xp);}
+    .xp-bar-wrap{height:6px;background:var(--surface2);border-radius:99px;overflow:hidden;}
+    .xp-bar{height:100%;background:var(--xp);border-radius:99px;transition:width 0.6s cubic-bezier(.34,1.56,.64,1);}
+    .streak-row{display:flex;align-items:center;gap:12px;margin-top:8px;}
+    .streak-chip{font-size:11px;font-weight:600;color:var(--amber-text);background:var(--amber-light);border:0.5px solid var(--amber-border);padding:3px 9px;border-radius:99px;}
+    .missions-chip{font-size:11px;font-weight:600;color:var(--green-text);background:var(--green-light);border:0.5px solid var(--green-border);padding:3px 9px;border-radius:99px;}
+    .xp-toast{position:fixed;top:1rem;left:50%;transform:translateX(-50%) translateY(-80px);background:var(--xp);color:white;font-size:13px;font-weight:700;padding:8px 20px;border-radius:99px;z-index:100;transition:transform 0.4s cubic-bezier(.34,1.56,.64,1);pointer-events:none;white-space:nowrap;}
+    .xp-toast.show{transform:translateX(-50%) translateY(0);}
+
+    /* MISSION */
+    .mission-card{border-radius:var(--radius);padding:0.875rem 1rem;margin-bottom:0.875rem;border:0.5px solid var(--green-border);background:var(--green-light);}
+    .mission-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;}
+    .mission-label{font-size:10px;font-weight:700;color:var(--green-text);text-transform:uppercase;letter-spacing:0.06em;}
+    .mission-timer{font-size:11px;font-weight:600;color:var(--green-text);opacity:0.65;}
+    .mission-title{font-size:14px;font-weight:600;color:var(--green-text);margin-bottom:8px;line-height:1.4;}
+    .mission-bar-wrap{height:5px;background:rgba(0,0,0,0.1);border-radius:99px;overflow:hidden;margin-bottom:6px;}
+    .mission-bar{height:100%;background:var(--green);border-radius:99px;transition:width 0.5s ease;}
+    .mission-footer{display:flex;justify-content:space-between;}
+    .mission-pct{font-size:11px;font-weight:700;color:var(--green-text);}
+    .mission-xp-label{font-size:11px;color:var(--green-text);opacity:0.65;}
+    .mission-complete{background:var(--green);border-radius:var(--radius);padding:0.875rem 1rem;margin-bottom:0.875rem;display:flex;align-items:center;gap:10px;animation:popIn 0.4s cubic-bezier(.34,1.56,.64,1);}
+    .mission-complete-title{font-size:14px;font-weight:700;color:white;}
+    .mission-complete-sub{font-size:12px;color:rgba(255,255,255,0.75);margin-top:2px;}
+    .new-mission-btn{margin-left:auto;padding:6px 12px;font-size:12px;font-weight:600;font-family:inherit;background:rgba(255,255,255,0.2);border:none;color:white;border-radius:var(--radius-xs);cursor:pointer;white-space:nowrap;}
+    .start-mission-btn{padding:6px 14px;font-size:12px;font-weight:600;font-family:inherit;background:var(--green);color:white;border:none;border-radius:var(--radius-xs);cursor:pointer;margin-top:10px;}
+    @keyframes popIn{from{transform:scale(0.92);opacity:0;}to{transform:scale(1);opacity:1;}}
+
+    /* NUDGES */
+    .nudge{border-radius:var(--radius-sm);padding:0.75rem 0.875rem;margin-bottom:0.75rem;display:none;align-items:flex-start;gap:9px;animation:slideDown 0.25s ease;}
+    .nudge.show{display:flex;}
+    .nudge.upsell{background:var(--green-light);border:0.5px solid var(--green-border);}
+    .nudge.tip{background:var(--amber-light);border:0.5px solid var(--amber-border);}
+    .nudge.advisor{background:var(--blue-light);border:0.5px solid var(--blue-border);}
+    .nudge-icon{font-size:14px;flex-shrink:0;margin-top:1px;}
+    .nudge-body{font-size:13px;line-height:1.55;flex:1;}
+    .nudge.upsell .nudge-body{color:var(--green-text);}
+    .nudge.tip .nudge-body{color:var(--amber-text);}
+    .nudge.advisor .nudge-body{color:var(--blue-text);}
+    .nudge-close{background:none;border:none;cursor:pointer;font-size:12px;padding:0 0 0 6px;opacity:0.4;color:var(--text);}
+    @keyframes slideDown{from{opacity:0;transform:translateY(-5px);}to{opacity:1;transform:translateY(0);}}
+
+    /* FORM */
+    .card{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--radius);padding:1rem 1.125rem;margin-bottom:0.875rem;}
+    .form-row{display:flex;gap:8px;margin-bottom:8px;}
+    .form-row:last-child{margin-bottom:0;}
+    .field{flex:1;}
+    .field label{font-size:10px;font-weight:700;color:var(--text-muted);display:block;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.05em;}
+    .field input{width:100%;height:38px;padding:0 10px;border:0.5px solid var(--border-md);border-radius:var(--radius-xs);background:var(--surface2);color:var(--text);font-family:inherit;font-size:14px;outline:none;transition:border-color 0.15s;}
+    .field input:focus{border-color:var(--green);background:var(--surface);}
+    .field input::placeholder{color:var(--text-hint);}
+    .add-btn{height:38px;padding:0 18px;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer;border-radius:var(--radius-xs);background:var(--green);border:none;color:white;white-space:nowrap;transition:background 0.15s,transform 0.1s;}
+    .add-btn:hover{background:var(--green-dark);}
+    .add-btn:active{transform:scale(0.96);}
+
+    /* STATS */
+    .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:0.875rem;}
+    .stat{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--radius-sm);padding:0.75rem 0.875rem;}
+    .stat-label{font-size:10px;font-weight:700;color:var(--text-hint);margin-bottom:4px;text-transform:uppercase;letter-spacing:0.04em;}
+    .stat-value{font-size:19px;font-weight:700;color:var(--text);letter-spacing:-0.02em;}
+
+    /* SALES LIST */
+    .sale-item{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:0.5px solid var(--border);}
+    .sale-item:last-child{border-bottom:none;}
+    .sale-desc{font-size:13px;font-weight:500;color:var(--text);}
+    .sale-time{font-size:11px;color:var(--text-hint);margin-top:1px;}
+    .sale-amount{font-size:14px;font-weight:700;color:var(--green);}
+    .del-btn{background:none;border:none;cursor:pointer;color:var(--text-hint);font-size:12px;padding:4px 0 4px 10px;opacity:0.35;}
+    .del-btn:hover{opacity:1;}
+    .history-note{font-size:11px;color:var(--text-hint);text-align:center;padding:8px 0 2px;border-top:0.5px solid var(--border);margin-top:4px;}
+
+    /* ADVISOR */
+    .advice-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;}
+    .advice-title{font-size:13px;font-weight:700;color:var(--text);}
+    .tips-btn{padding:5px 11px;font-size:11px;font-weight:600;font-family:inherit;cursor:pointer;border-radius:var(--radius-xs);background:transparent;border:0.5px solid var(--border-md);color:var(--text);transition:background 0.15s;}
+    .tips-btn:hover{background:var(--surface2);}
+    .tips-btn:disabled{opacity:0.35;cursor:default;}
+    .advice-body{font-size:13px;line-height:1.75;color:var(--text-muted);white-space:pre-line;}
+    .advice-body.loading{font-style:italic;color:var(--text-hint);}
+  </style>
+</head>
+<body>
+<div class="xp-toast" id="xp-toast"></div>
+<div class="app">
+  <div class="header">
+    <div style="display:flex;align-items:center;gap:8px;">
+      <div class="logo">sampaguita</div>
+      <div class="demo-badge">DEMO</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <div class="lang-toggle">
+        <button class="active" onclick="setLang('en',this)">English</button>
+        <button onclick="setLang('fil',this)">Filipino</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LEVEL -->
+  <div class="level-card">
+    <div class="level-row">
+      <div class="level-badge">
+        <div class="level-icon" id="level-icon">👑</div>
+        <div>
+          <div class="level-name" id="level-name">Level 27 — Master Negosyante</div>
+          <div class="level-sub" id="level-sub">Top 1% of Sampaguita sellers</div>
+        </div>
+      </div>
+      <div class="xp-label" id="xp-label">0 XP</div>
+    </div>
+    <div class="xp-bar-wrap"><div class="xp-bar" id="xp-bar" style="width:0%"></div></div>
+    <div class="streak-row">
+      <div class="streak-chip" id="streak-chip">🔥 183-day streak</div>
+      <div class="missions-chip" id="missions-chip">✅ 247 missions completed</div>
+    </div>
+  </div>
+
+  <!-- MISSION -->
+  <div id="mission-slot"></div>
+
+  <!-- NUDGES -->
+  <div class="nudge advisor" id="nudge-advisor">
+    <div class="nudge-icon">🤝</div>
+    <div class="nudge-body" id="nudge-advisor-text"></div>
+    <button class="nudge-close" onclick="closeNudge('advisor')">✕</button>
+  </div>
+  <div class="nudge upsell" id="nudge-upsell">
+    <div class="nudge-icon">💬</div>
+    <div class="nudge-body" id="nudge-upsell-text"></div>
+    <button class="nudge-close" onclick="closeNudge('upsell')">✕</button>
+  </div>
+  <div class="nudge tip" id="nudge-tip">
+    <div class="nudge-icon">💡</div>
+    <div class="nudge-body" id="nudge-tip-text"></div>
+    <button class="nudge-close" onclick="closeNudge('tip')">✕</button>
+  </div>
+
+  <!-- FORM -->
+  <div class="card">
+    <div class="form-row">
+      <div class="field" style="flex:2;">
+        <label id="lbl-desc">What did you sell?</label>
+        <input type="text" id="input-desc" placeholder="e.g. Sinigang, 1 order" />
+      </div>
+      <div class="field">
+        <label id="lbl-amount">Amount (₱)</label>
+        <input type="number" id="input-amount" placeholder="150" min="0" />
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="field">
+        <label id="lbl-time">Time</label>
+        <input type="time" id="input-time" />
+      </div>
+      <div style="display:flex;align-items:flex-end;">
+        <button class="add-btn" id="add-btn" onclick="addSale()">+ Log sale</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats">
+    <div class="stat"><div class="stat-label" id="lbl-total">Today's total</div><div class="stat-value" id="stat-total">₱0</div></div>
+    <div class="stat"><div class="stat-label" id="lbl-count">Sales</div><div class="stat-value" id="stat-count">0</div></div>
+    <div class="stat"><div class="stat-label" id="lbl-avg">Avg. sale</div><div class="stat-value" id="stat-avg">₱0</div></div>
+  </div>
+
+  <!-- SALES LIST -->
+  <div class="card" id="sales-list"></div>
+
+  <!-- ADVISOR -->
+  <div class="card">
+    <div class="advice-header">
+      <div class="advice-title" id="lbl-coach">24/7 Business Advisor</div>
+      <button class="tips-btn" id="tips-btn" onclick="getAdvice()">Ask advisor ↗</button>
+    </div>
+    <div class="advice-body" id="advice-body">You've been selling for 6 months — tap "Ask advisor" and I'll give you tips based on today's sales.</div>
+  </div>
+</div>
+
+<script>
+// ── LEVELS (30 levels) ────────────────────────────────────────
+function buildLevels(lang) {
+  var en = [
+    'Starter','Hustler','Grinder','Deal Maker','Rising Star',
+    'Top Seller','Sales Pro','Market Veteran','Bundle King','Promo Master',
+    'Customer Magnet','Revenue Builder','Profit Chaser','Volume King','Loyalty Boss',
+    'Peak Performer','Sales Tactician','Growth Hacker','Business Builder','Community Pillar',
+    'Negosyo Expert','Market Leader','Revenue Champion','Master Closer','Elite Seller',
+    'Sampaguita Star','Master Negosyante','Hall of Famer','Legend','Ultimate Boss'
+  ];
+  var fil = [
+    'Simula','Hustler','Grinder','Deal Maker','Rising Star',
+    'Top Seller','Sales Pro','Batikang Manlalako','Bundle King','Promo Master',
+    'Customer Magnet','Revenue Builder','Profit Chaser','Volume King','Loyalty Boss',
+    'Peak Performer','Sales Tactician','Growth Hacker','Business Builder','Haligi ng Komunidad',
+    'Eksperto sa Negosyo','Market Leader','Revenue Champion','Master Closer','Elite Seller',
+    'Sampaguita Star','Master Negosyante','Hall of Famer','Alamat','Ultimate Boss'
+  ];
+  var subs_en = [
+    'Keep logging to level up',"You're building momentum",'Sales are becoming a habit','You know how to close deals','People notice your hustle',
+    'You consistently deliver','You outperform most sellers','Six months of solid experience','Bundles are your superpower','Promos bring them back every time',
+    'Your regulars trust you','Every sale compounds','You never leave money on the table','Volume is your edge','Your loyalty program is working',
+    'You peak when others slow down','Every move is calculated','You find growth everywhere','You think like an owner','Your community counts on you',
+    'Six months of mastery','Others watch how you do it','You set the revenue standard','You close every opportunity','You are the benchmark',
+    'You represent Sampaguita well','Top 5% of all sellers','Your story inspires others','The community looks up to you','There is no higher rank'
+  ];
+  var subs_fil = [
+    'Patuloy na mag-log para mag-level up','Nagtatayo ka ng momentum','Naging ugali na ang pagbebenta','Alam mo na kung paano mag-close','Napapansin na ang iyong hustle',
+    'Consistent kang nagde-deliver','Mas magaling ka sa karamihan','Anim na buwan ng solid na karanasan','Ang mga bundle ay iyong superpower','Ang mga promo ay nagpapabalik sa kanila',
+    'Pinagkakatiwalaan ka ng iyong mga regular','Bawat benta ay nagdudulot ng mas malaki','Hindi ka nag-iiwan ng pera sa mesa','Ang volume ang iyong kalamangan','Gumagana ang iyong loyalty program',
+    'Nag-peak ka habang ang iba ay nagpapabagal','Bawat galaw ay may plano','Nakakakita ka ng growth sa lahat','Nag-iisip ka tulad ng may-ari','Umaasa ang iyong komunidad sa iyo',
+    'Anim na buwan ng kahusayan','Tinitingnan ka ng iba kung paano mo ito ginagawa','Ikaw ang nagtatakda ng pamantayan ng kita','Isinasara mo ang bawat pagkakataon','Ikaw ang benchmark',
+    'Maayos mong kinakatawan ang Sampaguita','Nangungunang 5% ng lahat ng nagbebenta','Ang iyong kwento ay nagbibigay-inspirasyon sa iba','Hinahangaan ka ng komunidad','Walang mas mataas na ranggo'
+  ];
+  var icons = [
+    '⭐','🔥','⚡','🎯','🌟','💼','🏅','🛒','📦','📣',
+    '🤝','📈','💰','🚀','🎁','⏰','🧠','🌱','🏗️','🏘️',
+    '🎓','🗺️','🏆','🔑','💎','🌸','👑','🎖️','🌟','🦁'
+  ];
+  // XP thresholds — exponential growth
+  var xpThresholds = [0];
+  for (var i = 1; i < 30; i++) {
+    xpThresholds.push(Math.round(xpThresholds[i-1] + 100 * Math.pow(1.35, i)));
+  }
+  var names = lang === 'fil' ? fil : en;
+  var subs = lang === 'fil' ? subs_fil : subs_en;
+  return names.map(function(name, i) {
+    return { name: name, sub: subs[i], icon: icons[i], xp: xpThresholds[i] };
+  });
+}
+
+// ── DEMO DATA — 6 months carinderia ──────────────────────────
+// XP for level 27: we compute it from the threshold
+var DEMO_XP_OVERRIDE = null; // set after levels built
+
+var DEMO_SALES_TODAY = [
+  { desc:'Sinigang na baboy, 2 orders', amount:280, time:'07:15' },
+  { desc:'Sinangag + itlog + longganisa', amount:95, time:'07:42' },
+  { desc:'Arroz caldo, 3 cups', amount:120, time:'08:10' },
+  { desc:'Nilagang baka + rice', amount:175, time:'09:05' },
+  { desc:'Lugaw + tokwa\'t baboy', amount:110, time:'09:33' },
+  { desc:'Sinigang na hipon, 1 order', amount:165, time:'10:15' },
+  { desc:'Adobong manok + rice x2', amount:220, time:'10:48' },
+  { desc:'Fried tilapia + pakbet', amount:145, time:'11:20' },
+  { desc:'Kare-kare + bagoong', amount:195, time:'11:55' },
+  { desc:'Pancit bihon, bilao', amount:350, time:'12:30' },
+  // more added as seed but only last 10 shown
+  { desc:'Tinolang manok, 2 orders', amount:240, time:'13:10' },
+  { desc:'Sinigang na bangus', amount:160, time:'13:45' },
+  { desc:'Binagoongang baboy + rice', amount:135, time:'14:20' },
+];
+
+// historical total used to seed XP (6 months ~180 days, ~₱3,500/day avg, ~15 sales/day)
+var HISTORICAL_SALES_COUNT = 2700;  // 180 days x 15 sales
+var HISTORICAL_TOTAL = 630000;      // 180 days x ₱3,500
+var HISTORICAL_MISSIONS = 247;
+var DEMO_STREAK = 183;
+
+// ── STATE ─────────────────────────────────────────────────────
+var lang = 'en';
+var sales = [].concat(DEMO_SALES_TODAY);
+var saleCount = DEMO_SALES_TODAY.length;
+var totalXP = 0;         // set after levels built
+var currentLevel = 26;   // 0-indexed = Level 27
+var mission = null;
+var missionStartTotal = 0;
+var missionStartCount = 0;
+var missionCompleted = false;
+var missionSecondsLeft = 0;
+var missionTimerInterval = null;
+
+var LEVELS = buildLevels('en');
+// Set XP to be 60% through level 27
+var lvl27xp = LEVELS[26].xp;
+var lvl28xp = LEVELS[27] ? LEVELS[27].xp : lvl27xp + 2000;
+totalXP = Math.round(lvl27xp + (lvl28xp - lvl27xp) * 0.6);
+
+// ── TRANSLATIONS ──────────────────────────────────────────────
+var T = {
+  en:{
+    desc:'What did you sell?',amount:'Amount (₱)',time:'Time',addBtn:'+ Log sale',
+    total:"Today's total",count:'Sales',avg:'Avg. sale',
+    coach:'24/7 Business Advisor',tipsBtn:'Ask advisor ↗',
+    loading:'Your advisor is thinking...',noSales:'Log at least one sale first.',
+    ph2:'e.g. Sinigang, 1 order',
+    missionComplete:'Mission complete!',newMission:'New mission',startMission:'Start a mission',
+    noMission:'No active mission. Start one to earn XP.',
+    streakLabel: function(d){return '🔥 '+d+'-day streak';},
+    missionsLabel: function(m){return '✅ '+m+' missions completed';},
+    historyNote:'Showing last 10 sales · 6-month history loaded',
+    upsells:[
+      'Did you ask if they wanted anything else — extra rice, a drink?',
+      'At their level, offer the bilao deal: 20% off for whole pancit orders.',
+      'Great sale! Ask if they want to pre-order for tomorrow — regulars love this.',
+      'Did you mention the family meal bundle? ₱450 for 3 mains + rice.',
+      'Before they left — did you offer them dessert or merienda?',
+      'Remind them about your loyalty card — they\'re probably close to a free meal.',
+      'Tell them about your weekend special. Plant the idea now.',
+    ],
+    tips:[
+      'Your best hour is 11am–1pm. Push a \'Last 5 orders\' promo now to create urgency.',
+      'Offer a \'Family Bundle\' — sinigang + adobo + 4 cups rice for ₱500. Great for noon rush.',
+      'Post a photo of your kare-kare on Facebook now — it always gets the most comments.',
+      'You\'ve been open 6 months. Time to launch a loyalty card: buy 8 meals, get 1 free.',
+      'Slow afternoon? Text your top 10 regulars a \'Today only\' promo. At least 3 will respond.',
+    ],
+    missions:[
+      {title:'Sell ₱500 in the next hour',target:500,type:'amount',duration:60,xp:50},
+      {title:'Sell ₱1,500 before noon',target:1500,type:'amount',duration:null,xp:100},
+      {title:'Log 5 more sales in 45 minutes',target:5,type:'count',duration:45,xp:60},
+      {title:'Hit ₱3,000 total today',target:3000,type:'total',duration:null,xp:120},
+      {title:'Sell ₱800 in the next 30 minutes',target:800,type:'amount',duration:30,xp:80},
+      {title:'Log 3 sales in the next 20 minutes',target:3,type:'count',duration:20,xp:40},
+      {title:'Reach ₱5,000 total today',target:5000,type:'total',duration:null,xp:200},
+    ],
+    greetings:{
+      morning:'Good morning, Maria! You\'re on a 183-day streak — don\'t break it. Start a mission and let\'s hit ₱5,000 today. 💪',
+      afternoon:'Good afternoon! You\'ve already made ₱2,169 today. Push to ₱3,000 — you\'ve done it before.',
+      evening:'Good evening! Closing strong matters. Any leftover ulam? Offer a take-home discount before you close.',
+    }
+  },
+  fil:{
+    desc:'Ano ang nabenta mo?',amount:'Halaga (₱)',time:'Oras',addBtn:'+ I-log',
+    total:'Kabuuan ngayon',count:'Mga benta',avg:'Katamtaman',
+    coach:'24/7 Business Advisor',tipsBtn:'Tanungin ↗',
+    loading:'Nag-iisip ang iyong advisor...',noSales:'Mag-log muna ng isang benta.',
+    ph2:'hal. Sinigang, 1 order',
+    missionComplete:'Natapos ang mission!',newMission:'Bagong mission',startMission:'Magsimula ng mission',
+    noMission:'Walang aktibong mission. Magsimula para kumita ng XP.',
+    streakLabel: function(d){return '🔥 '+d+'-araw na streak';},
+    missionsLabel: function(m){return '✅ '+m+' missions natapos';},
+    historyNote:'Ipinapakita ang huling 10 benta · 6-buwang kasaysayan na-load',
+    upsells:[
+      'Nagtanong ka ba kung gusto nila ng extra kanin o inumin?',
+      'Sa kanilang level, i-alok ang bilao deal: 20% off para sa buong pancit orders.',
+      'Magandang benta! Tanungin kung gusto nilang mag-pre-order para bukas.',
+      'Naipaliwanag mo ba ang family meal bundle? ₱450 para sa 3 main + kanin.',
+      'Bago sila umalis — nag-alok ka ba ng dessert o merienda?',
+      'Ipaalala sa kanila ang loyalty card — malamang malapit na sila sa libreng pagkain.',
+      'Sabihin sa kanila ang tungkol sa iyong weekend special. Itanim ang ideya ngayon.',
+    ],
+    tips:[
+      'Ang iyong pinakamahusay na oras ay 11am–1pm. Mag-push ng \'Huling 5 orders\' promo ngayon.',
+      'Mag-alok ng \'Family Bundle\' — sinigang + adobo + 4 cups kanin para sa ₱500.',
+      'Mag-post ng litrato ng iyong kare-kare sa Facebook ngayon — lagi itong maraming komento.',
+      '6 buwan ka na. Oras na para mag-launch ng loyalty card: bumili ng 8 pagkain, libre ang 1.',
+      'Tahimik ang hapon? I-text ang iyong top 10 regulars ng \'Ngayon lang\' promo.',
+    ],
+    missions:[
+      {title:'Magbenta ng ₱500 sa susunod na isang oras',target:500,type:'amount',duration:60,xp:50},
+      {title:'Magbenta ng ₱1,500 bago mag-tanghali',target:1500,type:'amount',duration:null,xp:100},
+      {title:'Mag-log ng 5 pa benta sa loob ng 45 minuto',target:5,type:'count',duration:45,xp:60},
+      {title:'Maabot ang ₱3,000 kabuuan ngayon',target:3000,type:'total',duration:null,xp:120},
+      {title:'Magbenta ng ₱800 sa susunod na 30 minuto',target:800,type:'amount',duration:30,xp:80},
+      {title:'Mag-log ng 3 benta sa susunod na 20 minuto',target:3,type:'count',duration:20,xp:40},
+      {title:'Maabot ang ₱5,000 kabuuan ngayon',target:5000,type:'total',duration:null,xp:200},
+    ],
+    greetings:{
+      morning:'Magandang umaga, Maria! 183-araw na streak mo — huwag sirain. Magsimula ng mission at mag-target tayo ng ₱5,000 ngayon. 💪',
+      afternoon:'Magandang hapon! ₱2,169 na ang kita mo ngayon. I-push pa sa ₱3,000 — nagawa mo na ito noon.',
+      evening:'Magandang gabi! Mahalagang malakas ang pagsara. May natira pang ulam? Mag-alok ng take-home discount bago magsara.',
+    }
+  }
+};
+
+// ── LANG ──────────────────────────────────────────────────────
+function setLang(l, btn) {
+  lang = l;
+  LEVELS = buildLevels(l);
+  document.querySelectorAll('.lang-toggle button').forEach(function(b){b.classList.remove('active');});
+  btn.classList.add('active');
+  applyLabels();
+  renderLevel();
+  renderMission();
+}
+function applyLabels() {
+  var L = T[lang];
+  document.getElementById('lbl-desc').textContent = L.desc;
+  document.getElementById('lbl-amount').textContent = L.amount;
+  document.getElementById('lbl-time').textContent = L.time;
+  document.getElementById('add-btn').textContent = L.addBtn;
+  document.getElementById('lbl-total').textContent = L.total;
+  document.getElementById('lbl-count').textContent = L.count;
+  document.getElementById('lbl-avg').textContent = L.avg;
+  document.getElementById('lbl-coach').textContent = L.coach;
+  document.getElementById('tips-btn').textContent = L.tipsBtn;
+  document.getElementById('input-desc').placeholder = L.ph2;
+  document.getElementById('streak-chip').textContent = L.streakLabel(DEMO_STREAK);
+  document.getElementById('missions-chip').textContent = L.missionsLabel(HISTORICAL_MISSIONS);
+}
+
+// ── TIME ──────────────────────────────────────────────────────
+function nowTime(){var d=new Date();return d.getHours().toString().padStart(2,'0')+':'+d.getMinutes().toString().padStart(2,'0');}
+document.getElementById('input-time').value = nowTime();
+function pick(arr){return arr[Math.floor(Math.random()*arr.length)];}
+function closeNudge(t){document.getElementById('nudge-'+t).classList.remove('show');}
+function showNudge(t,txt){closeNudge(t);document.getElementById('nudge-'+t+'-text').textContent=txt;setTimeout(function(){document.getElementById('nudge-'+t).classList.add('show');},40);}
+
+// ── XP ────────────────────────────────────────────────────────
+function showXPToast(msg){var el=document.getElementById('xp-toast');el.textContent=msg;el.classList.add('show');setTimeout(function(){el.classList.remove('show');},2500);}
+function addXP(amount){totalXP+=amount;var prev=currentLevel;for(var i=LEVELS.length-1;i>=0;i--){if(totalXP>=LEVELS[i].xp){currentLevel=i;break;}}if(currentLevel>prev){showXPToast('Level up! Level '+(currentLevel+1)+' — '+LEVELS[currentLevel].name+' 🎉');}else{showXPToast('+'+amount+' XP');}renderLevel();}
+
+// ── LEVEL ─────────────────────────────────────────────────────
+function renderLevel(){
+  var lvl=LEVELS[currentLevel];
+  var next=LEVELS[currentLevel+1];
+  var base=lvl.xp;
+  var cap=next?next.xp:base+3000;
+  var pct=Math.min(100,((totalXP-base)/(cap-base))*100);
+  document.getElementById('level-icon').textContent=lvl.icon;
+  document.getElementById('level-name').textContent='Level '+(currentLevel+1)+' — '+lvl.name;
+  document.getElementById('level-sub').textContent=lvl.sub;
+  document.getElementById('xp-label').textContent=totalXP.toLocaleString()+' XP';
+  document.getElementById('xp-bar').style.width=pct+'%';
+}
+
+// ── MISSIONS ─────────────────────────────────────────────────
+function getMissionProgress(){
+  if(!mission)return 0;
+  var total=sales.reduce(function(s,x){return s+x.amount;},0);
+  if(mission.type==='amount')return total-missionStartTotal;
+  if(mission.type==='count')return sales.length-missionStartCount;
+  if(mission.type==='total')return total;
+  return 0;
+}
+function startMission(m){
+  mission=m;missionCompleted=false;
+  missionStartTotal=sales.reduce(function(s,x){return s+x.amount;},0);
+  missionStartCount=sales.length;
+  if(missionTimerInterval)clearInterval(missionTimerInterval);
+  if(m.duration){
+    missionSecondsLeft=m.duration*60;
+    missionTimerInterval=setInterval(function(){
+      missionSecondsLeft--;
+      if(missionSecondsLeft<=0){clearInterval(missionTimerInterval);if(!missionCompleted)renderMissionExpired();}
+      else{renderMission();}
+    },1000);
+  }
+  renderMission();
+}
+function renderMission(){
+  var slot=document.getElementById('mission-slot');
+  if(!mission){
+    slot.innerHTML='<div class="mission-card"><div class="mission-top"><div class="mission-label">Mission</div></div><div class="mission-title" style="font-size:13px;opacity:0.65;margin-bottom:10px;">'+T[lang].noMission+'</div><button class="start-mission-btn" onclick="startMission(pick(T[lang].missions))">'+T[lang].startMission+'</button></div>';
+    return;
+  }
+  var progress=getMissionProgress();
+  var pct=Math.min(100,(progress/mission.target)*100);
+  var timerStr='';
+  if(mission.duration&&missionSecondsLeft>0){var mm=Math.floor(missionSecondsLeft/60);var ss=missionSecondsLeft%60;timerStr=mm+':'+(ss<10?'0':'')+ss+' left';}
+  slot.innerHTML='<div class="mission-card"><div class="mission-top"><div class="mission-label">'+(lang==='en'?'Active Mission':'Aktibong Mission')+'</div>'+(timerStr?'<div class="mission-timer">'+timerStr+'</div>':'')+'</div><div class="mission-title">'+mission.title+'</div><div class="mission-bar-wrap"><div class="mission-bar" style="width:'+pct+'%"></div></div><div class="mission-footer"><div class="mission-pct">'+Math.round(pct)+'% '+(lang==='en'?'complete':'tapos')+'</div><div class="mission-xp-label">+'+mission.xp+' XP reward</div></div></div>';
+}
+function renderMissionExpired(){
+  var slot=document.getElementById('mission-slot');
+  slot.innerHTML='<div class="mission-card" style="opacity:0.6;"><div class="mission-label">'+(lang==='en'?'Mission expired':'Nag-expire ang mission')+'</div><div class="mission-title" style="font-size:13px;margin:6px 0 10px;">'+mission.title+'</div><button class="start-mission-btn" onclick="mission=null;startMission(pick(T[lang].missions))">'+T[lang].newMission+'</button></div>';
+}
+function checkMissionComplete(){
+  if(!mission||missionCompleted)return;
+  var progress=getMissionProgress();
+  if(progress>=mission.target){
+    missionCompleted=true;
+    if(missionTimerInterval)clearInterval(missionTimerInterval);
+    var earned=mission.xp;var mTitle=mission.title;
+    addXP(earned);
+    var slot=document.getElementById('mission-slot');
+    slot.innerHTML='<div class="mission-complete"><div><div class="mission-complete-title">'+T[lang].missionComplete+'</div><div class="mission-complete-sub">'+mTitle+'</div></div><button class="new-mission-btn" onclick="mission=null;startMission(pick(T[lang].missions))">'+T[lang].newMission+'</button></div>';
+    setTimeout(function(){if(missionCompleted){mission=null;startMission(pick(T[lang].missions));}},5000);
+  }
+}
+
+// ── ADD SALE ──────────────────────────────────────────────────
+function addSale(){
+  var desc=document.getElementById('input-desc').value.trim();
+  var amount=parseFloat(document.getElementById('input-amount').value);
+  var time=document.getElementById('input-time').value||nowTime();
+  if(!desc||isNaN(amount)||amount<=0)return;
+  sales.push({desc:desc,amount:amount,time:time,id:Date.now()});
+  saleCount++;
+  document.getElementById('input-desc').value='';
+  document.getElementById('input-amount').value='';
+  document.getElementById('input-time').value=nowTime();
+  addXP(10);
+  closeNudge('upsell');closeNudge('tip');
+  showNudge('upsell',pick(T[lang].upsells));
+  if(saleCount%3===0)setTimeout(function(){showNudge('tip',pick(T[lang].tips));},700);
+  var total=sales.reduce(function(s,x){return s+x.amount;},0);
+  if(total>=3000&&total-amount<3000)setTimeout(function(){showNudge('advisor',lang==='en'?'₱3,000 reached! 🎉 You\'re on pace for your best day ever. Push to ₱5,000?':'₱3,000 na! 🎉 Nasa tamang track ka para sa pinakamahusay na araw. I-push pa sa ₱5,000?');},1200);
+  checkMissionComplete();
+  render();
+}
+document.getElementById('input-amount').addEventListener('keydown',function(e){if(e.key==='Enter')addSale();});
+function deleteSale(id){sales=sales.filter(function(s){return s.id!==id;});render();}
+
+// ── RENDER ────────────────────────────────────────────────────
+function render(){
+  var total=sales.reduce(function(s,x){return s+x.amount;},0);
+  var avg=sales.length?total/sales.length:0;
+  document.getElementById('stat-total').textContent='₱'+Math.round(total).toLocaleString();
+  document.getElementById('stat-count').textContent=sales.length;
+  document.getElementById('stat-avg').textContent='₱'+Math.round(avg).toLocaleString();
+  var list=document.getElementById('sales-list');
+  var visible=[...sales].reverse().slice(0,10);
+  list.innerHTML=visible.map(function(s){
+    return'<div class="sale-item"><div><div class="sale-desc">'+s.desc+'</div><div class="sale-time">'+s.time+'</div></div><div style="display:flex;align-items:center;"><span class="sale-amount">₱'+Math.round(s.amount).toLocaleString()+'</span><button class="del-btn" onclick="deleteSale('+s.id+')">✕</button></div></div>';
+  }).join('')+'<div class="history-note">'+T[lang].historyNote+'</div>';
+  renderMission();
+}
+
+// ── ADVISOR ───────────────────────────────────────────────────
+async function getAdvice(){
+  var btn=document.getElementById('tips-btn');
+  var el=document.getElementById('advice-body');
+  btn.disabled=true;
+  el.textContent=T[lang].loading;
+  el.className='advice-body loading';
+  var total=sales.reduce(function(s,x){return s+x.amount;},0);
+  var avg=sales.length?total/sales.length:0;
+  var items=[...sales].slice(-10).map(function(s){return s.time+' – '+s.desc+': ₱'+s.amount;}).join('\n');
+  var lvlName=LEVELS[currentLevel].name;
+  var langInstr=lang==='fil'?'Respond in Filipino (Tagalog).':'Respond in English.';
+  var prompt='You are a 24/7 business advisor for a carinderia owner in the Philippines who has been using Sampaguita for 6 months. '+langInstr+'\n\nOwner profile: Level '+(currentLevel+1)+' ('+lvlName+'), '+totalXP.toLocaleString()+' XP, 183-day streak, 247 missions completed, ₱'+Math.round(HISTORICAL_TOTAL).toLocaleString()+' in 6-month total sales.\n\nToday\'s last 10 sales:\n'+items+'\n\nToday\'s total: ₱'+Math.round(total).toLocaleString()+' | Sales today: '+sales.length+' | Avg: ₱'+Math.round(avg).toLocaleString()+'\n\nGive 3 specific, high-level actionable tips for an experienced carinderia owner at this stage. They already know the basics — go deeper. Think: peak-hour bundling, loyalty program tactics, pre-ordering system, Facebook group promos, wholesale supplier negotiation, or catering opportunities. Each tip 1-2 sentences. Blank line between tips. No bullets, numbers, or headers.';
+  try{
+    var res=await fetch('/api/advice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:prompt})});
+    var data=await res.json();
+    el.textContent=data.text||'Could not load tips. Try again.';
+    el.className='advice-body';
+    addXP(5);
+  }catch(e){
+    el.textContent='Something went wrong. Please try again.';
+    el.className='advice-body';
+  }
+  btn.disabled=false;
+}
+
+// ── GREETING ─────────────────────────────────────────────────
+function showGreeting(){
+  var h=new Date().getHours();
+  var g=T[lang].greetings;
+  var msg=h<12?g.morning:h<18?g.afternoon:g.evening;
+  showNudge('advisor',msg);
+}
+
+// ── INIT ──────────────────────────────────────────────────────
+LEVELS = buildLevels(lang);
+renderLevel();
+render();
+startMission(pick(T[lang].missions));
+setTimeout(showGreeting, 900);
+</script>
+</body>
+</html>
